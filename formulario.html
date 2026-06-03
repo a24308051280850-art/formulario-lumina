@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lumina Dental - Sistema de Registro Local</title>
+    <link class="w3-css" rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <link class="w3-icons" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <style>
+        body { display: flex; flex-direction: column; min-height: 100vh; margin: 0; font-family: sans-serif; background-color: #f7f9fc; }
+        header { background-color: #2196F3 !important; color: white; display: flex; align-items: center; justify-content: center; gap: 30px; }
+        .logo-img { width: 130px; height: 130px; object-fit: contain; }
+        .titulo-grande { font-size: 42px !important; margin: 0; font-weight: bold; letter-spacing: 2px; }
+        .subtitulo-grande { margin: 5px 0 0 0; font-size: 18px; opacity: 0.9; }
+        main { flex: 1; padding: 20px; }
+        footer { background-color: #3f51b5 !important; color: white; padding: 12px 0; }
+        .oculto { display: none !important; }
+        
+        .hero-inicio { background: white; padding: 20px; border-radius: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .frase-bienvenida { font-size: 24px; color: #1a237e; font-weight: bold; line-height: 1.4; max-width: 800px; margin: 0 auto; }
+        
+        .card-formulario { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.08); }
+        .card-formulario h3 { margin-top: 0; font-weight: bold; border-bottom: 2px solid #2196F3; padding-bottom: 8px; }
+        label { font-weight: bold; font-size: 13px; color: #555; }
+        input, select { margin-bottom: 12px; border-radius: 4px; }
+        
+        /* Contenedor derecho para las tarjetas de datos guardados */
+        .contenedor-datos { background: #eef2f7; padding: 15px; border-radius: 12px; max-height: 520px; overflow-y: auto; border: 1px dashed #bbb; }
+        .tarjeta-registro { background: white; padding: 12px; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+
+        /* Cuadros de reporte del Inicio */
+        .kpi-card { padding: 15px; border-radius: 8px; color: white; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado del Consultorio -->
+    <header class="w3-container w3-padding-32 w3-card-4">
+        <img src="consultorio.png" alt="Logo Lumina Dental" class="logo-img">
+        <div class="w3-left-align">
+            <h1 class="titulo-grande">LUMINA DENTAL</h1>
+            <p class="subtitulo-grande">Panel de Control & Sistema Local | CBTIS 128</p>
+        </div>
+    </header>
+
+    <!-- Barra de Navegación / Pestañas -->
+    <nav class="w3-bar w3-black w3-card">
+        <button class="w3-bar-item w3-button w3-mobile tab-btn w3-blue" onclick="abrirModulo(event, 'inicio')">🎛️ Inicio</button>
+        <button class="w3-bar-item w3-button w3-mobile tab-btn" onclick="abrirModulo(event, 'pacientes')">📋 Pacientes</button>
+        <button class="w3-bar-item w3-button w3-mobile tab-btn" onclick="abrirModulo(event, 'odontologos')">🥼 Odontólogos</button>
+        <button class="w3-bar-item w3-button w3-mobile tab-btn" onclick="abrirModulo(event, 'consultorios')">🏢 Consultorios</button>
+        <button class="w3-bar-item w3-button w3-mobile tab-btn" onclick="abrirModulo(event, 'citas')">📅 Citas</button>
+    </nav>
+
+    <main class="w3-container">
+        <div class="w3-content" style="max-width:1200px">
+
+            <!-- Alerta de éxito al guardar -->
+            <div id="alerta-exito" class="w3-panel w3-green w3-round w3-animate-top oculto" style="padding:10px; margin-bottom:15px;">
+                <p style="margin:0;"><i class="fa fa-check-circle"></i> <b>¡Éxito!</b> Los datos han sido agregados correctamente.</p>
+            </div>
+
+            <!-- PESTAÑA 1: INICIO (DASHBOARD) -->
+            <div id="inicio" class="seccion-modulo w3-animate-opacity">
+                <div class="hero-inicio w3-margin-bottom">
+                    <p class="frase-bienvenida">"Aqui te ayudamos a resanar y a cuidar tus dientes y somos los mejores haciendolo"</p>
+                </div>
+
+                <!-- Cuadros de Conteo -->
+                <div class="w3-row-padding w3-margin-bottom" style="margin:0 -16px;">
+                    <div class="w3-quarter w3-margin-bottom"><div class="kpi-card w3-blue"><div class="w3-left"><i class="fa fa-user w3-xxlarge"></i></div><div class="w3-right"><h3 id="kpi-pacientes" style="margin:0; font-weight:bold;">0</h3></div><div class="w3-clear"></div><h4>Pacientes</h4></div></div>
+                    <div class="w3-quarter w3-margin-bottom"><div class="kpi-card w3-teal"><div class="w3-left"><i class="fa fa-user-md w3-xxlarge"></i></div><div class="w3-right"><h3 id="kpi-odontologos" style="margin:0; font-weight:bold;">0</h3></div><div class="w3-clear"></div><h4>Médicos</h4></div></div>
+                    <div class="w3-quarter w3-margin-bottom"><div class="kpi-card w3-orange w3-text-white"><div class="w3-left"><i class="fa fa-building w3-xxlarge"></i></div><div class="w3-right"><h3 id="kpi-consultorios" style="margin:0; font-weight:bold;">0</h3></div><div class="w3-clear"></div><h4>Consultorios</h4></div></div>
+                    <div class="w3-quarter w3-margin-bottom"><div class="kpi-card w3-purple"><div class="w3-left"><i class="fa fa-calendar w3-xxlarge"></i></div><div class="w3-right"><h3 id="kpi-citas" style="margin:0; font-weight:bold;">0</h3></div><div class="w3-clear"></div><h4>Citas Agendadas</h4></div></div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 2: PACIENTES -->
+            <div id="pacientes" class="seccion-modulo w3-animate-opacity oculto">
+                <div class="w3-row-padding" style="margin:0 -16px;">
+                    <!-- IZQUIERDA: FORMULARIO -->
+                    <div class="w3-half w3-margin-bottom">
+                        <div class="card-formulario">
+                            <h3 class="w3-text-blue"><i class="fa fa-user"></i> Registrar Paciente</h3>
+                            <form onsubmit="guardarRegistro(event, 'pacientes', this)">
+                                <label>ID Paciente:</label><input class="w3-input w3-border" type="text" name="id_paciente" required placeholder="Ej: 001">
+                                <label>Nombre Completo:</label><input class="w3-input w3-border" type="text" name="nombre" required>
+                                <div class="w3-row-padding" style="padding:0"><div class="w3-half"><label>Edad:</label><input class="w3-input w3-border" type="text" name="edad" required></div><div class="w3-half"><label>F. Nacimiento:</label><input class="w3-input w3-border" type="text" name="nacimiento" required placeholder="dd/mm/aaaa"></div></div>
+                                <label>Teléfono:</label><input class="w3-input w3-border" type="text" name="telefono" required>
+                                <div class="w3-row-padding" style="padding:0">
+                                    <div class="w3-half">
+                                        <label>Sexo:</label>
+                                        <select class="w3-select w3-border" name="sexo">
+                                            <option value="M">M</option>
+                                            <option value="F">F</option>
+                                        </select>
+                                    </div>
+                                    <div class="w3-half"><label>N° Seguro:</label><input class="w3-input w3-border" type="text" name="num_seguro" required></div>
+                                </div>
+                                <button class="w3-button w3-blue w3-block w3-margin-top w3-round" type="submit">Agregar Paciente</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- DERECHA: SE MUESTRAN LOS AGREGADOS -->
+                    <div class="w3-half">
+                        <h3 class="w3-text-dark-grey" style="margin-top:0;"><b><i class="fa fa-database"></i> Pacientes Registrados</b></h3>
+                        <div id="lista-pacientes" class="contenedor-datos"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 3: ODONTÓLOGOS -->
+            <div id="odontologos" class="seccion-modulo w3-animate-opacity oculto">
+                <div class="w3-row-padding" style="margin:0 -16px;">
+                    <!-- IZQUIERDA: FORMULARIO -->
+                    <div class="w3-half w3-margin-bottom">
+                        <div class="card-formulario">
+                            <h3 class="w3-text-teal"><i class="fa fa-user-md"></i> Registrar Odontólogo</h3>
+                            <form onsubmit="guardarRegistro(event, 'odontologos', this)">
+                                <label>ID Médico:</label><input class="w3-input w3-border" type="text" name="id_doctor" required placeholder="Ej: D01">
+                                <label>Nombre del Médico:</label><input class="w3-input w3-border" type="text" name="nombre" required>
+                                <label>Especialidad:</label><input class="w3-input w3-border" type="text" name="especialidad" required>
+                                <label>Contacto Web:</label><input class="w3-input w3-border" type="text" name="contacto" required>
+                                <label>RFC:</label><input class="w3-input w3-border" type="text" name="rfc" required>
+                                <label>Licencia / Dirección:</label><input class="w3-input w3-border" type="text" name="licencia" required>
+                                <button class="w3-button w3-teal w3-block w3-margin-top w3-round" type="submit">Agregar Odontólogo</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- DERECHA: SE MUESTRAN LOS AGREGADOS -->
+                    <div class="w3-half">
+                        <h3 class="w3-text-dark-grey" style="margin-top:0;"><b><i class="fa fa-database"></i> Médicos Registrados</b></h3>
+                        <div id="lista-odontologos" class="contenedor-datos"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 4: CONSULTORIOS -->
+            <div id="consultorios" class="seccion-modulo w3-animate-opacity oculto">
+                <div class="w3-row-padding" style="margin:0 -16px;">
+                    <!-- IZQUIERDA: FORMULARIO -->
+                    <div class="w3-half w3-margin-bottom">
+                        <div class="card-formulario">
+                            <h3 class="w3-text-orange w3-text-white"><i class="fa fa-building"></i> Asignar Consultorio</h3>
+                            <form onsubmit="guardarRegistro(event, 'consultorios', this)">
+                                <label>ID Doc:</label><input class="w3-input w3-border" type="text" name="id_doc" required>
+                                <label>Nombre del Médico:</label><input class="w3-input w3-border" type="text" name="nombre_medico" required>
+                                <label>Especialidad:</label><input class="w3-input w3-border" type="text" name="especialidad" required>
+                                <label>N° Consultorio:</label><input class="w3-input w3-border" type="text" name="num_consultorio" required>
+                                <label>Piso:</label><input class="w3-input w3-border" type="text" name="piso" required>
+                                <button class="w3-button w3-orange w3-text-white w3-block w3-margin-top w3-round" type="submit">Agregar Asignación</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- DERECHA: SE MUESTRAN LOS AGREGADOS -->
+                    <div class="w3-half">
+                        <h3 class="w3-text-dark-grey" style="margin-top:0;"><b><i class="fa fa-database"></i> Consultorios Asignados</b></h3>
+                        <div id="lista-consultorios" class="contenedor-datos"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PESTAÑA 5: CITAS -->
+            <div id="citas" class="seccion-modulo w3-animate-opacity oculto">
+                <div class="w3-row-padding" style="margin:0 -16px;">
+                    <!-- IZQUIERDA: FORMULARIO -->
+                    <div class="w3-half w3-margin-bottom">
+                        <div class="card-formulario">
+                            <h3 class="w3-text-purple"><i class="fa fa-calendar"></i> Agendar Cita</h3>
+                            <form onsubmit="guardarRegistro(event, 'citas', this)">
+                                <label>ID Paciente:</label><input class="w3-input w3-border" type="text" name="id_paciente" required>
+                                <div class="w3-row-padding" style="padding:0"><div class="w3-half"><label>Fecha:</label><input class="w3-input w3-border" type="text" name="fecha" required placeholder="dd/mm/aaaa"></div><div class="w3-half"><label>Hora:</label><input class="w3-input w3-border" type="text" name="hora" required placeholder="10:00 am"></div></div>
+                                <label>Médico Tratante:</label><input class="w3-input w3-border" type="text" name="medico" required>
+                                <div class="w3-row-padding" style="padding:0">
+                                    <div class="w3-half"><label>Tratamiento y Costo:</label>
+                                        <select class="w3-select w3-border" name="tratamiento">
+                                            <option value="Limpieza Dental ($400)">Limpieza Dental ($400)</option>
+                                            <option value="Resina Estética ($650)">Resina Estética ($650)</option>
+                                            <option value="Extracción ($500)">Extracción ($500)</option>
+                                            <option value="Ortodoncia - Control ($800)">Ortodoncia - Control ($800)</option>
+                                        </select>
+                                    </div>
+                                    <div class="w3-half"><label>Ubicación:</label><input class="w3-input w3-border" type="text" name="consultorio" placeholder="Consultorio 2" required></div>
+                                </div>
+                                <button class="w3-button w3-purple w3-block w3-margin-top w3-round" type="submit">Agregar Cita</button>
+                            </form>
+                        </div>
+                    </div>
+                    <!-- DERECHA: SE MUESTRAN LOS AGREGADOS -->
+                    <div class="w3-half">
+                        <h3 class="w3-text-dark-grey" style="margin-top:0;"><b><i class="fa fa-database"></i> Agenda de Citas</b></h3>
+                        <div id="lista-citas" class="contenedor-datos"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Pie de página con datos del estudiante -->
+    <footer class="w3-container w3-center w3-small">
+        <p style="margin: 4px 0;"><b>Alumno:</b> Hernández Cuellar Emiliano | Especialidad: Programación</p>
+        <p style="margin: 4px 0;">4to Semestre | Grupo: J | CBTIS 128</p>
+    </footer>
+
+    <script>
+        // Elementos base cargados por defecto en el localStorage (Se corrigió también el registro base a "M")
+        if (!localStorage.getItem('db_pacientes')) localStorage.setItem('db_pacientes', JSON.stringify([{id_paciente:"001", nombre:"Juan Perez", edad:"25", nacimiento:"15/08/2000", telefono:"656-111-2233", sexo:"M", num_seguro:"554422"}]));
+        if (!localStorage.getItem('db_odontologos')) localStorage.setItem('db_odontologos', JSON.stringify([{id_doctor:"D01", nombre:"Dr. Luis Hernandez", especialidad:"Ortodoncia", contacto:"luis@dental.com", rfc:"HERL800515", licencia:"LIC-7741"}]));
+        if (!localStorage.getItem('db_consultorios')) localStorage.setItem('db_consultorios', JSON.stringify([{id_doc:"D01", nombre_medico:"Dr. Luis Hernandez", especialidad:"Ortodoncia", num_consultorio:"3", piso:"1"}]));
+        if (!localStorage.getItem('db_citas')) localStorage.setItem('db_citas', JSON.stringify([{id_paciente:"001", fecha:"22/05/2026", hora:"10:00 am", medico:"Dr. Luis Hernandez", tratamiento:"Limpieza Dental ($400)", consultorio:"Consultorio 3"}]));
+
+        // Actualiza los marcadores al arrancar
+        actualizarKPIs();
+
+        // Control de navegación entre pestañas
+        function abrirModulo(evt, nombreModulo) {
+            var i, x, tablinks;
+            x = document.getElementsByClassName("seccion-modulo");
+            for (i = 0; i < x.length; i++) { x[i].classList.add("oculto"); }
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) { tablinks[i].classList.remove("w3-blue"); }
+            document.getElementById(nombreModulo).classList.remove("oculto");
+            if(evt) evt.currentTarget.classList.add("w3-blue");
+            
+            // Renderiza los datos en la sección correspondiente
+            if(nombreModulo !== 'inicio') actualizarVistaDerecha(nombreModulo);
+            actualizarKPIs();
+        }
+
+        function lanzarAlerta() {
+            const alerta = document.getElementById('alerta-exito');
+            alerta.classList.remove('oculto');
+            setTimeout(() => { alerta.classList.add('oculto'); }, 2500);
+        }
+
+        // Cuenta el total de elementos de los arreglos (.length)
+        function actualizarKPIs() {
+            document.getElementById('kpi-pacientes').innerText = (JSON.parse(localStorage.getItem('db_pacientes')) || []).length;
+            document.getElementById('kpi-odontologos').innerText = (JSON.parse(localStorage.getItem('db_odontologos')) || []).length;
+            document.getElementById('kpi-consultorios').innerText = (JSON.parse(localStorage.getItem('db_consultorios')) || []).length;
+            document.getElementById('kpi-citas').innerText = (JSON.parse(localStorage.getItem('db_citas')) || []).length;
+        }
+
+        // C - CREATE: Captura los valores del formulario y los guarda en el array local
+        function guardarRegistro(event, modulo, formulario) {
+            event.preventDefault();
+            const campos = Object.fromEntries(new FormData(formulario).entries());
+
+            let base = JSON.parse(localStorage.getItem('db_' + modulo)) || [];
+            base.push(campos);
+            localStorage.setItem('db_' + modulo, JSON.stringify(base));
+
+            formulario.reset();
+            lanzarAlerta();
+            actualizarVistaDerecha(modulo); // Actualiza la lista sin recargar la página
+        }
+
+        // R - READ: Dibuja las tarjetas de información en la columna derecha
+        function actualizarVistaDerecha(modulo) {
+            const contenedor = document.getElementById(`lista-${modulo}`);
+            contenedor.innerHTML = '';
+            let datos = JSON.parse(localStorage.getItem('db_' + modulo)) || [];
+            
+            if (datos.length === 0) {
+                contenedor.innerHTML = `<p class="w3-center w3-text-grey" style="margin-top:20px;">Sin registros agregados.</p>`;
+                return;
+            }
+
+            datos.forEach(item => {
+                let tarjeta = `<div class="tarjeta-registro w3-card-2 w3-animate-right">`;
+                
+                if (modulo === 'pacientes') {
+                    tarjeta += `<b>🆔 ID:</b> ${item.id_paciente}<br>
+                                <b>👤 Nombre:</b> ${item.nombre}<br>
+                                <b>📅 Edad / Nac:</b> ${item.edad} años (${item.nacimiento})<br>
+                                <b>📞 Tel:</b> ${item.telefono} | <b>🩻 Sexo:</b> ${item.sexo} | <b>🩻 Seguro:</b> ${item.num_seguro}`;
+                } else if (modulo === 'odontologos') {
+                    tarjeta += `<b>🥼 Doctor ID:</b> ${item.id_doctor}<br>
+                                <b>👤 Nombre:</b> ${item.nombre}<br>
+                                <b>🩺 Especialidad:</b> ${item.especialidad}<br>
+                                <b>🆔 RFC / Lic:</b> ${item.rfc} - ${item.licencia}`;
+                } else if (modulo === 'consultorios') {
+                    tarjeta += `<b>🏢 Consultorio N°:</b> ${item.num_consultorio} (Piso ${item.piso})<br>
+                                <b>👤 Médico:</b> ${item.nombre_medico}<br>
+                                <b>🩺 Especialidad:</b> ${item.especialidad}`;
+                } else if (modulo === 'citas') {
+                    tarjeta += `<b>📅 Fecha:</b> ${item.fecha} - <b>⏰ Hora:</b> ${item.hora}<br>
+                                <b>👤 Paciente ID:</b> ${item.id_paciente}<br>
+                                <b>🥼 Tratante:</b> ${item.medico}<br>
+                                <b>🦷 Tratamiento:</b> <span class="w3-tag w3-purple w3-round">${item.treatment || item.tratamiento}</span>`;
+                }
+                
+                tarjeta += `</div>`;
+                contenedor.innerHTML += tarjeta;
+            });
+        }
+    </script>
+</body>
+</html>
